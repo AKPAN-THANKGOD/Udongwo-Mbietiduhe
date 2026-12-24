@@ -86,6 +86,12 @@ section.block{padding-top:110px;scroll-margin-top:0}
 @media(max-width:560px){.story,.stats{grid-template-columns:1fr}}
 </style>
 <main id="case" class="wrap"></main>
+<style>
+#hall{display:none;padding-top:120px}
+.hof{text-align:center;margin-bottom:56px}.hof h1{font-size:clamp(44px,8vw,72px);letter-spacing:-.02em;margin-top:18px}.hof h1 span{display:block;color:var(--mute)}
+#hall .two{gap:36px 12px}#hall .shot img{width:100%;height:100%;display:block;object-fit:cover}#hall .shot{aspect-ratio:808/632}#hall .shot svg{height:100%}
+</style>
+<main id="hall" class="wrap"></main>
 
 <style>
 #contact{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:120px}
@@ -136,12 +142,16 @@ const P=[
  {id:'cutout',name:'Background Remover',tag:'Web app',art:'bg',d:'Interface design for a background removal tool.',c:'Make a one-step task feel obvious',p:'Design a short flow from upload to finished image.'}];
 
 $('#projects').innerHTML=P.map(p=>`<a class="card" href="#case-${p.id}"><div class="shot">${ART[p.art]()}<span class="tag">${p.tag}</span></div><h3>${p.name}</h3><p>${p.d}</p></a>`).join('');
-$('#all').onclick=e=>{const o=$('#projects').classList.toggle('all');e.target.textContent=o?'Show less':'See all'};
+$('#all').onclick=()=>{location.hash='hall-of-fame'};
 $('#sols').innerHTML=[['◎','UI design','Clean, consistent screens for web and mobile.'],['△','UX research','Learn what people need before designing it.'],['▭','Prototyping','Clickable flows you can test before building.'],['◇','Design systems','Reusable colours, type and components.']].map(([i,h,p],n)=>`<div class="sol"><span>0${n+1}.<b>${i}</b></span><div><h3>${h}</h3><p>${p}</p></div></div>`).join('');
 $('#shop').innerHTML=[['UI Kit','Interface components','Free','code'],['Wireframe Pack','Layouts for planning screens','$19','pod']].map(([n,d,pr,a])=>`<div class="card"><div class="shot">${ART[a]()}</div><h3>${n}<span class="price">${pr}</span></h3><p>${d}</p></div>`).join('');
 const L=['Figma','FigJam','Framer','Photoshop','Illustrator','Maze','Notion'];$('#logos').innerHTML=[...L,...L].map(x=>`<span>${x}</span>`).join('');
 $('#posts').innerHTML=['Designing a video editor people can learn quickly','What a supplier dashboard needs first','Wireframes before colour','Writing interface text people understand','Building a small design system'].map(t=>`<button class="post" aria-expanded="false"><div><h3>${t}</h3><small>Sample post · 3 min</small></div><span>↳</span></button><p class="draft">This article hasn't been written yet. Add your text here.</p>`).join('');
 document.querySelectorAll('.post').forEach(b=>b.onclick=()=>b.setAttribute('aria-expanded',b.nextElementSibling.classList.toggle('open')));
+
+// Hall of fame: your five projects, then the case studies
+const ABOUT=['Mobile app for ordering food.','Finance dashboard.','UX case study for a kids’ coding app.','Website for motion portfolios.','Website for PIHUB.'];
+function hallPage(){$('#hall').innerHTML=`<div class="hof"><span class="chip">Work</span><h1><span>The hall</span>of fame.</h1></div><div class="two">${SHOTS.map(([n,src],i)=>`<div class="card"><div class="shot"><img src="${src}" alt="${n}"></div><h3>${['Ebres Foods','Finora','CodePlay','KinesisFlow','PIHUB'][i]}</h3><p>${ABOUT[i]}</p></div>`).join('')}${P.map(p=>`<a class="card" href="#case-${p.id}"><div class="shot">${ART[p.art]()}<span class="tag">${p.tag}</span></div><h3>${p.name}</h3><p>${p.d}</p></a>`).join('')}</div>`}
 
 // Curved carousel: cards sit on the inside of a cylinder
 const SHOTS=[
@@ -167,7 +177,7 @@ ring.onkeydown=e=>{if(e.key==='ArrowRight')vel=.06;if(e.key==='ArrowLeft')vel=-.
 // Floating nav
 const icons={home:['#home','Home','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],goods:['#goods','Shop','M3 4h2l2 12h11l2-8H6M9 20h.01M17 20h.01'],work:['#work','Projects','M4 8h16v12H4zM9 8V5h6v3M4 13h16'],blog:['#blog','Blog','M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'],contact:['#contact','Contact','M3 6h18v12H3zM3 7l9 7 9-7']};
 $('#dock').innerHTML=Object.entries(icons).map(([k,[h,l,d]])=>`<a href="${h}" data-k="${k}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></a>`).join('');
-function spy(){const inCase=$('#case').style.display==='block';let cur=inCase?'work':'home';
+function spy(){const inCase=$('#case').style.display==='block'||$('#hall').style.display==='block';let cur=inCase?'work':'home';
  if(!inCase)for(const k of ['work','goods','blog'])if($('#'+k).getBoundingClientRect().top<innerHeight*.45)cur=k;
  if($('#contact').getBoundingClientRect().top<innerHeight*.45&&!inCase)cur='contact';
  document.querySelectorAll('#dock a').forEach(a=>a.classList.toggle('act',a.dataset.k===cur));
@@ -175,8 +185,8 @@ function spy(){const inCase=$('#case').style.display==='block';let cur=inCase?'w
 addEventListener('scroll',spy,{passive:true});
 
 // Case study pages
-function route(){const h=location.hash.slice(1),p=P.find(x=>'case-'+x.id===h),c=$('#case'),home=$('#home'),was=c.style.display==='block';
- c.style.display=p?'block':'none';home.style.display=p?'none':'block';
+function route(){const h=location.hash.slice(1),p=P.find(x=>'case-'+x.id===h),c=$('#case'),home=$('#home'),hall=h==='hall-of-fame',was=c.style.display==='block'||$('#hall').style.display==='block';
+ c.style.display=p?'block':'none';$('#hall').style.display=hall?'block':'none';home.style.display=(p||hall)?'none':'block';
  if(p){c.innerHTML=`<div class="banner">${ART[p.art]()}<a class="back" href="#work">‹ Back</a><div><h1>${p.name}</h1><p>${p.d}</p></div></div>
  <div class="story"><span>Challenge</span><div><h2>${p.c}</h2><p>Sample text: describe the problem, who had it and what made it hard.</p></div></div>
  <div class="story"><span>Process</span><div><h2>${p.p}</h2><p>Sample text: explain the decisions you made and what you would change next time.</p></div></div>
@@ -184,9 +194,10 @@ function route(){const h=location.hash.slice(1),p=P.find(x=>'case-'+x.id===h),c=
  <div class="stats">${['Users','Speed','Feedback'].map(s=>`<div><b>—</b>${s}: add your result</div>`).join('')}</div>
  <div class="head" style="margin-top:90px"><h2>Other cases</h2><hr></div><div class="two">${P.filter(x=>x!==p).map(x=>`<a class="card" href="#case-${x.id}"><div class="shot">${ART[x.art]()}<span class="tag">${x.tag}</span></div><h3>${x.name}</h3><p>${x.d}</p></a>`).join('')}</div>`;
   scrollTo({top:0,behavior:'instant'});c.animate([{opacity:0},{opacity:1}],450)}
+ else if(hall){scrollTo({top:0,behavior:'instant'});$('#hall').animate([{opacity:0},{opacity:1}],450)}
  else if(was){const t=document.getElementById(h);t&&t.scrollIntoView({behavior:'instant'})}
  spy()}
-addEventListener('hashchange',route);route();
+hallPage();addEventListener('hashchange',route);route();
 
 const T0=Date.now();
 $('#form').onsubmit=async e=>{e.preventDefault();
